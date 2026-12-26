@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Management System - Hasibul Hasan</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: #f5f3ff; color: #1e293b; }
+    header { background: linear-gradient(135deg, #5b21b6, #7c3aed); color: #fff; padding: 24px 15px; text-align: center; }
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin: 5px 0 0; opacity: 0.9; font-size: 14px; }
+    .container { max-width: 1000px; margin: -20px auto 30px; padding: 0 15px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .stat-card { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); text-align: center; }
+    .stat-card h2 { margin: 0; font-size: 28px; color: #5b21b6; }
+    .stat-card p { margin: 4px 0 0; font-size: 13px; color: #64748b; font-weight: 600; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .card h3 { margin-top: 0; font-size: 17px; border-bottom: 2px solid #ede9fe; padding-bottom: 8px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    input, select, button { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    input:focus, select:focus { outline: none; border-color: #7c3aed; }
+    button { background: #7c3aed; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: #6d28d9; }
+    .search-box { width: 100%; margin-bottom: 12px; background: #f8fafc; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    th { background: #f8fafc; color: #475569; }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .bg-active { background: #dbeafe; color: #1e40af; }
+    .bg-done { background: #dcfce7; color: #166534; }
+    .bg-pending { background: #fef3c7; color: #92400e; }
+    .btn-del { background: #dc2626; padding: 5px 10px; font-size: 12px; }
+    footer { text-align: center; padding: 15px; color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>💼 Client Management System</h1>
+    <p>Manage Clients, Companies & Project Status</p>
+  </header>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat-card"><h2 id="totalClients">0</h2><p>Total Clients</p></div>
+      <div class="stat-card"><h2 id="activeClients" style="color:#2563eb">0</h2><p>Active Projects</p></div>
+      <div class="stat-card"><h2 id="doneClients" style="color:#16a34a">0</h2><p>Completed</p></div>
+    </div>
+
+    <div class="card">
+      <h3>Add New Client</h3>
+      <div class="form-grid">
+        <input type="text" id="cName" placeholder="Client Name">
+        <input type="text" id="company" placeholder="Company Name">
+        <input type="email" id="email" placeholder="Email Address">
+        <select id="projectStatus">
+          <option value="Active">Active</option>
+          <option value="Completed">Completed</option>
+          <option value="Pending">Pending</option>
+        </select>
+        <button onclick="addClient()">+ Add Client</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Client Directory</h3>
+      <input type="text" id="search" class="search-box" placeholder="🔍 Search by Client Name, Company or Email..." onkeyup="renderClients()">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Client Name</th><th>Company</th><th>Email</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="clientList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>Developed by <strong>Hasibul Hasan</strong> | Diploma in CST (6th Semester)</footer>
+
+  <script>
+    let clients = JSON.parse(localStorage.getItem('cms_clients_v2')) || [
+      { name: 'Tanvir Ahmed', company: 'TechBD Ltd.', email: 'tanvir@techbd.com', status: 'Active' },
+      { name: 'Nadia Islam', company: 'Creative Studio', email: 'nadia@creative.io', status: 'Completed' }
+    ];
+
+    function renderClients() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const tbody = document.getElementById('clientList');
+      tbody.innerHTML = '';
+      let active = 0, done = 0;
+
+      clients.forEach((c, i) => {
+        if (c.status === 'Active') active++;
+        if (c.status === 'Completed') done++;
+        if (!c.name.toLowerCase().includes(q) && !c.company.toLowerCase().includes(q) && !c.email.toLowerCase().includes(q)) return;
+        const badge = c.status === 'Active' ? 'bg-active' : (c.status === 'Completed' ? 'bg-done' : 'bg-pending');
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.company}</td>
+            <td>${c.email}</td>
+            <td><span class="badge ${badge}">${c.status}</span></td>
+            <td><button class="btn-del" onclick="deleteClient(${i})">Delete</button></td>
+          </tr>`;
+      });
+
+      document.getElementById('totalClients').innerText = clients.length;
+      document.getElementById('activeClients').innerText = active;
+      document.getElementById('doneClients').innerText = done;
+      localStorage.setItem('cms_clients_v2', JSON.stringify(clients));
+    }
+
+    function addClient() {
+      const name = document.getElementById('cName').value.trim();
+      const company = document.getElementById('company').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const status = document.getElementById('projectStatus').value;
+      if (!name || !company || !email) return alert('Please fill all fields!');
+      clients.unshift({ name, company, email, status });
+      document.getElementById('cName').value = '';
+      document.getElementById('company').value = '';
+      document.getElementById('email').value = '';
+      renderClients();
+    }
+
+    function deleteClient(i) { if (confirm('Delete this client?')) { clients.splice(i, 1); renderClients(); } }
+    renderClients();
+  </script>
+</body>
+</html>
